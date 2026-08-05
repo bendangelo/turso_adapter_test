@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_07_28_021636) do
+ActiveRecord::Schema[8.1].define(version: 2026_08_04_233431) do
   create_table "posts", force: :cascade do |t|
     t.text "body"
     t.datetime "created_at", precision: nil, null: false
@@ -26,6 +26,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_28_021636) do
     t.integer "age"
     t.datetime "created_at", precision: nil, null: false
     t.string "email"
+    t.integer "lock_test_counter", default: 0, null: false
     t.string "name"
     t.datetime "updated_at", precision: nil, null: false
   end

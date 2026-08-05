@@ -1,10 +1,3 @@
-PATH
-  remote: ../activerecord-turso
-  specs:
-    activerecord-turso (0.3.1)
-      activerecord (~> 8.1.0)
-      turso (~> 0.1)
-
 GEM
   remote: https://rubygems.org/
   specs:
@@ -63,6 +56,9 @@ GEM
       activemodel (= 8.1.3.1)
       activesupport (= 8.1.3.1)
       timeout (>= 0.4.0)
+    activerecord-turso (0.3.0)
+      activerecord (~> 8.1.0)
+      turso (~> 0.1)
     activestorage (8.1.3.1)
       actionpack (= 8.1.3.1)
       activejob (= 8.1.3.1)
@@ -248,7 +244,7 @@ PLATFORMS
   x86_64-linux-musl
 
 DEPENDENCIES
-  activerecord-turso!
+  activerecord-turso (~> 0.3.0)
   benchmark
   debug
   propshaft
@@ -268,7 +264,7 @@ CHECKSUMS
   activejob (8.1.3.1) sha256=1c8dd275df930df40deecffec63d913a550a33fd94bd298f69721dd96939954a
   activemodel (8.1.3.1) sha256=99cc02ce2faec371d14440949d85787ebd23a907c9baef0a9d4bcd4d21888f88
   activerecord (8.1.3.1) sha256=0a2fb6c28f4938f6b013a3a549bec0a7e37d535f3dc8990e804bcc3258c0403b
-  activerecord-turso (0.3.1)
+  activerecord-turso (0.3.0) sha256=ba0fa0eb205cea430b708da70c2c5ff905de5f85d7cffdb94904b9446cf99347
   activestorage (8.1.3.1) sha256=f555254f387b1cffa499d2fd3115d12635eadc5b15206a8534316a67036163ef
   activesupport (8.1.3.1) sha256=85458765f25ea48b9019c46b6bb3fa5683197bf4280d9f06710a6e8d7a831376
   base64 (0.3.0) sha256=27337aeabad6ffae05c265c450490628ef3ebd4b67be58257393227588f5a97b

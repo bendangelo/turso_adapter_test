@@ -4,15 +4,21 @@
 #   Ensure the SQLite 3 gem is defined in your Gemfile
 #   gem "sqlite3"
 #
+<%
+  adapter = ENV.fetch("DB_ADAPTER", "turso")
+  is_turso = adapter == "turso"
+%>
+
 default: &default
-  adapter: turso
-  max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  adapter: <%= adapter %>
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
   journal_mode: wal
-  pool: 5
   timeout: 5000
   busy_timeout: 5000
   query_timeout: 30000
+  <% if is_turso %>
   experimental_features: "index_method"
+  <% end %>
 
 development:
   <<: *default
