@@ -5,6 +5,8 @@ require "test_helper"
 # Behavioral equivalence suite: exercises standard ActiveRecord associations
 # against the adapter selected by the DB_ADAPTER env var.
 class EquivalenceAssociationsTest < ActiveSupport::TestCase
+  self.parallelize(workers: 1)
+
   def setup
     Post.delete_all
     User.delete_all

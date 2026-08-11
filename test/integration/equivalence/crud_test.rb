@@ -7,6 +7,8 @@ require "test_helper"
 # APIs so they should behave identically on both the "turso" and "sqlite3"
 # adapters.
 class EquivalenceCrudTest < ActiveSupport::TestCase
+  self.parallelize(workers: 1)
+
   def setup
     Post.delete_all
     User.delete_all

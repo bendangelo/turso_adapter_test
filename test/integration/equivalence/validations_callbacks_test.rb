@@ -31,6 +31,8 @@ end
 # Behavioral equivalence suite: exercises standard ActiveRecord validations and
 # callbacks against the adapter selected by the DB_ADAPTER env var.
 class EquivalenceValidationsCallbacksTest < ActiveSupport::TestCase
+  self.parallelize(workers: 1)
+
   def setup
     conn = ActiveRecord::Base.connection
     conn.drop_table(:equiv_validated_users, if_exists: true)

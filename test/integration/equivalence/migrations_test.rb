@@ -7,6 +7,8 @@ require "test_helper"
 # required; we talk to the schema/connection directly. Each test drops any
 # table it creates so it is deterministic regardless of fixtures or ordering.
 class EquivalenceMigrationsTest < ActiveSupport::TestCase
+  self.parallelize(workers: 1)
+
   def conn
     ActiveRecord::Base.connection
   end
