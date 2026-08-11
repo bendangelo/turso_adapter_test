@@ -70,6 +70,9 @@ class RailsTaskIntegrationTest < ActiveSupport::TestCase
   end
 
   test "db:migrate status shows all migrations applied" do
+    # Precondition: the shared test database is expected to be fully migrated
+    # (the test environment runs db:prepare before the suite). This test reads
+    # that state and asserts every migration file is recorded as applied.
     conn = reconnect_to_shared_db
     assert conn.table_exists?(:users)
     assert conn.table_exists?(:posts)
@@ -86,7 +89,7 @@ class RailsTaskIntegrationTest < ActiveSupport::TestCase
 
   test "db:rollback and re-migrate round-trip" do
     with_throwaway_db do
-      context = ActiveRecord::MigrationContext.new(ActiveRecord::Migrator.migrations_paths)
+      context = migration_context
       context.migrate
 
       original = context.current_version
@@ -124,29 +127,24 @@ class RailsTaskIntegrationTest < ActiveSupport::TestCase
     reconnect_to_shared_db
     Dir.mktmpdir do |dir|
       dump_file = File.join(dir, "structure.sql")
-      tmp_db = File.join(dir, "load_test.sqlite3")
 
       ActiveRecord::Tasks::DatabaseTasks.structure_dump(ActiveRecord::Base.connection_db_config, dump_file)
 
-      tmp_config = ActiveRecord::DatabaseConfigurations::HashConfig.new(
-        "test",
-        "primary",
-        @shared_config.configuration_hash.merge(database: tmp_db)
-      )
-
       # Load into a throwaway DB so the shared test DB is not corrupted.
-      ActiveRecord::Tasks::DatabaseTasks.structure_load(tmp_config, dump_file)
-
-      ActiveRecord::Base.establish_connection(tmp_config)
-      tables = ActiveRecord::Base.connection.tables
-      assert_includes tables, "users"
-      assert_includes tables, "posts"
-    ensure
-      reconnect_to_shared_db
+      with_throwaway_db do
+        ActiveRecord::Tasks::DatabaseTasks.structure_load(ActiveRecord::Base.connection_db_config, dump_file)
+        tables = ActiveRecord::Base.connection.tables
+        assert_includes tables, "users"
+        assert_includes tables, "posts"
+      end
     end
   end
 
   test "db:prepare is idempotent" do
+    # NOTE: this is the one test that writes to the shared test database. It is
+    # intentionally idempotent (prepare_all only applies missing migrations), so
+    # it is safe to run against storage/test.sqlite3. The other tests confine
+    # their writes to throwaway databases.
     reconnect_to_shared_db
     ActiveRecord::Tasks::DatabaseTasks.prepare_all
     assert ActiveRecord::Base.connection.table_exists?(:users)
