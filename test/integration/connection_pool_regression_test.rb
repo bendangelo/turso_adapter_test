@@ -26,7 +26,7 @@ class ConnectionPoolRegressionTest < ActiveSupport::TestCase
   test "each pool checkout gets a distinct raw connection" do
     skip "Known bug: Turso adapter shares native connection across threads. To be fixed in activerecord-turso gem." if @adapter == "turso"
 
-    barrier = Concurrent::CyclicBarrier.new(THREADS)
+    start_gate = Concurrent::CountDownLatch.new(THREADS)
     ids = Concurrent::Array.new
     errors = Concurrent::Array.new
 
@@ -34,9 +34,8 @@ class ConnectionPoolRegressionTest < ActiveSupport::TestCase
       Thread.new do
         ActiveRecord::Base.connection_pool.with_connection do |conn|
           conn.execute("SELECT 1")
-          # Wait until all threads have checked out a connection before
-          # recording and releasing, maximizing simultaneity.
-          barrier.wait
+          start_gate.count_down
+          start_gate.wait
           ids << conn.raw_connection.object_id
         end
       rescue StandardError => e
@@ -54,13 +53,15 @@ class ConnectionPoolRegressionTest < ActiveSupport::TestCase
   test "concurrent checkouts do not raise connection errors" do
     skip "Known bug: Turso adapter shares native connection across threads. To be fixed in activerecord-turso gem." if @adapter == "turso"
 
-    barrier = Concurrent::CyclicBarrier.new(THREADS)
+    start_gate = Concurrent::CountDownLatch.new(THREADS)
     errors = Concurrent::Array.new
     created = Concurrent::AtomicFixnum.new(0)
 
     threads = Array.new(THREADS) do |thread_index|
       Thread.new do
         ActiveRecord::Base.connection_pool.with_connection do |_conn|
+          start_gate.count_down
+          start_gate.wait
           CREATES_PER_THREAD.times do |i|
             User.create!(
               name: "Worker #{thread_index}-#{i}",
@@ -69,7 +70,6 @@ class ConnectionPoolRegressionTest < ActiveSupport::TestCase
               active: true
             )
             created.increment
-            barrier.wait
           end
         end
       rescue StandardError => e
